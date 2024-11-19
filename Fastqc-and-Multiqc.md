@@ -34,3 +34,8 @@ Multiqc
 multiqc .
 ```
 
+```
+scp mcaball1@login.isaac.utk.edu://lustre/isaac/proj/UTK0318/final_project/analysis/mcaball1/fastqc/multiqc_report.html . 
+```
+
+
