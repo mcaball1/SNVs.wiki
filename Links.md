@@ -8,7 +8,7 @@ curl --cookie jgi_session=/api/sessions/df1b5986c95021a5aca18e693feb54a0 --outpu
 
 ```
 #!/bin/bash
-#SBATCH -J flye
+#SBATCH -J fastqc
 #SBATCH --nodes=1
 #SBATCH --cpus-per-task=16
 #SBATCH -A ISAAC-UTK0318
