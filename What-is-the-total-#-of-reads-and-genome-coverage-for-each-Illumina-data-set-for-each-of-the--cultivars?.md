@@ -1,3 +1,6 @@
+## Fastqc and Multiqc ##
+
+
 Fastqc
 ```
 #!/bin/bash
