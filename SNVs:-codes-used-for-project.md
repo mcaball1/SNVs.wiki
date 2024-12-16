@@ -1,0 +1,128 @@
+### First addmegroups ###
+
+This code was directly placed in the terminal:
+
+```
+picard AddOrReplaceReadGroups \
+  -INPUT Staton_RS_S247_L004.sorted.bam \
+  -OUTPUT Staton_RS_S247_L004_with_RG.bam \
+  -RGSM Staton_RS_S247_L004 \
+  -RGLB Staton_RS_S247_L004 \
+  -RGPL ILLUMINA \
+  -RGPU Staton_RS_S247_L004
+```
+
+### When the ```RG.bam``` files were created we can star creating the ```.g.vcf``` files ###
+
+```
+#!/bin/bash
+#SBATCH -J gatk4
+#SBATCH --nodes=1
+#SBATCH --ntasks=2
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=30G
+#SBATCH -A ISAAC-UTK0318
+#SBATCH -p long
+#SBATCH -q long
+#SBATCH -t 96:00:00
+#SBATCH --mail-type=BEGIN,FAILED,END
+#SBATCH --mail-user=mcaball1@utk.edu
+eval "$(conda shell.bash hook)"
+conda activate gatk
+
+gatk --java-options "-Xms25G -Xmx25G -XX:+UseParallelGC -XX:ParallelGCThreads=2" \
+    HaplotypeCaller \
+    -R Ccanadensis_705_V3.0.fa \
+    -I Staton_FT.sorted_with_RG.bam \
+    -O Staton_FT.g.vcf \
+    --native-pair-hmm-threads 2 \
+    --smith-waterman FASTEST_AVAILABLE \
+    -ERC GVCF
+```
+
+### Now we can combine the ```.g.vcf``` files ###
+
+```
+#!/bin/bash
+#SBATCH -J gatk4
+#SBATCH --nodes=1
+#SBATCH --ntasks=2
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=30G
+#SBATCH -A ISAAC-UTK0318
+#SBATCH -p long
+#SBATCH -q long
+#SBATCH -t 96:00:00
+#SBATCH --mail-type=BEGIN,FAILED,END
+#SBATCH --mail-user=mcaball1@utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate gatk
+
+gatk --java-options "-Xms25G -Xmx25G -XX:+UseParallelGC -XX:ParallelGCThreads=2" \
+CombineGVCFs \
+-R Ccanadensis_705_V3.0.fa \
+--variant GVCF_COMBINED.list \
+-O Ccanadensis_combined.g.vcf
+```
+
+### GenotypeGVCFs ###
+
+```
+conda activate gatk
+```
+
+```
+gatk --java-options "-Xms25G -Xmx25G -XX:+UseParallelGC -XX:ParallelGCThreads=2" \
+> GenotypeGVCFs \
+> -R Ccanadensis_705_V3.0.fa \
+> -V Ccanadensis_combined.g.vcf \
+> -O Ccanadensis_combined.vcf
+```
+
+```
+spack load bcftools
+
+bcftools stats Ccanadensis_combined.vcf > Ccanadensis_combined.vcf.stats.txt
+
+less Ccanadensis_combined.vcf.stats.txt
+```
+
+> > Results
+> > > Number of SNPs: 7,809,885
+> > > Number of Indels: 1,274,316
+
+
+### Filtering ###
+
+```
+gatk --java-options "-Xms25G -Xmx25G -XX:+UseParallelGC -XX:ParallelGCThreads=2" \
+VariantFiltration \
+-R Ccanadensis_705_V3.0.fa \
+-V Ccanadensis_combined.vcf \
+-O Ccanadensis_filteredGATK.vcf \
+--filter-name "QD_filter" --filter-expression "QD < 2.0" \
+--filter-name "FS_filter" --filter-expression "FS > 60.0" \
+--filter-name "MQ_filter" --filter-expression "MQ < 40.0" \
+--filter-name "SOR_filter" --filter-expression "SOR > 4.0" \
+--filter-name "MQRankSum" --filter-expression "MQRankSum < -12.5" \
+--filter-name "ReadPosRankSum" --filter-expression "ReadPosRankSum < -8.0"
+```
+
+```
+module load bcftools
+```
+
+```
+bcftools stats -f "PASS,." Ccanadensis_filteredGATK.vcf > Ccanadensis_filteredGATK.vcf.stats.txt
+
+grep 'number of SNPs:' *stats.txt
+
+grep 'number of indels:' *stats.txt
+
+```
+> > Results
+> > > Number of SNPs: 5,844,404
+> > > Number of indels: 1,035,031
+
+
