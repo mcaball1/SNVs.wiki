@@ -90,6 +90,7 @@ less Ccanadensis_combined.vcf.stats.txt
 
 > > Results
 > > > Number of SNPs: 7,809,885
+
 > > > Number of Indels: 1,274,316
 
 
@@ -123,6 +124,7 @@ grep 'number of indels:' *stats.txt
 ```
 > > Results
 > > > Number of SNPs: 5,844,404
+
 > > > Number of indels: 1,035,031
 
 
