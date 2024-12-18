@@ -1,3 +1,6 @@
+## Identifying SNVs in the cultivars ##
+
+
 ### First addmegroups ###
 
 This code was directly placed in the terminal:
@@ -126,5 +129,53 @@ grep 'number of indels:' *stats.txt
 > > > Number of SNPs: 5,844,404
 
 > > > Number of indels: 1,035,031
+
+
+## Identifying SNVs in the QTL regions ##
+
+### SNVs ###
+
+first compress the file
+
+```
+bgzip -c Ccanadensis_filteredGATK.vcf > Ccanadensis_filteredGATK.vcf.gz
+```
+
+then index it
+
+```
+tabix -p vcf Ccanadensis_filteredGATK.vcf.gz
+```
+
+to view how many SNVs are in the regions this command was used:
+
+```
+module load bcftools
+
+
+bcftools view -r Chr03:38376744-38442126,Chr06:38174529-41323323 Ccanadensis_filteredGATK.vcf.gz > Ccanadensis_filtered_QTL_SNVs.vcf
+
+grep -v '^#' Ccanadensis_filtered_QTL_SNVs.vcf | wc -l
+```
+To view SNPs and indels
+
+```
+bcftools view -v snps Ccanadensis_filtered_QTL_SNVs.vcf > Ccanadensis_filtered_QTL_SNVs_only_snps.vcf
+
+grep -v '^#' Ccanadensis_filtered_QTL_SNVs_only_snps.vcf | wc -l
+```
+
+```
+bcftools view -v indels Ccanadensis_filtered_QTL_SNVs.vcf > Ccanadensis_filtered_QTL_SNVs_only_indels.vcf
+
+grep -v '^#' Ccanadensis_filtered_QTL_SNVs_only_indels.vcf | wc -l
+```
+
+> > Results
+> > > Number of SNVs: 33,894
+> > > > Number of SNPs: 26,189
+
+> > > > Number of indels: 7,965
+
 
 
