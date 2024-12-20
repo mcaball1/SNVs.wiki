@@ -192,4 +192,35 @@ bcftools view -r Chr06:38174529-41323323 Ccanadensis_filteredGATK.vcf.gz | grep 
 > > > Number of SNVs in QTL region Chr06:38174529-41323323: 32,311
 
 
+## snpEff ##
+
+### Building a database ###
+
+```
+nano snpEff.config
+
+```
+Use command ```control + W``` and ```control + V``` to go to the bottom of the file and write the entry for the new database
+
+It should look like this:
+```
+# Cercis canadensis
+Ccanadensis705.genome : Cercis canadensis
+
+```
+
+Run this command to build the database:
+
+```
+java -jar snpEff.jar build -dataDir /lustre/isaac/proj/UTK0318/final_project/analysis/mcaball1/snpEff -gff3 -v Ccanadensis705
+```
+
+And this for annotating variants:
+
+```
+java -jar snpEff.jar -dataDir /lustre/isaac/proj/UTK0318/final_project/analysis/mcaball1/snpEff -v Ccanadensis705 input.vcf > annotated.vcf
+```
+
+> > > Be careful if your files are not in the right place the command won't run, I had to create two directories one called ```mkdir Ccanadensis705``` that had the annotated genes and the other one called ```mkdir genomes``` that had the fasta file and snpEff only runs the exon gene files with this name ```genes.gff``` and the fasta file had to had this name to run ```Ccanadensis705.fa```.
+
 
