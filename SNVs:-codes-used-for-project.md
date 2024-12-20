@@ -178,4 +178,18 @@ grep -v '^#' Ccanadensis_filtered_QTL_SNVs_only_indels.vcf | wc -l
 > > > > Number of indels: 7,965
 
 
+To view SNVs in each QTL region
+
+```
+bcftools view -r Chr03:38376744-38442126 Ccanadensis_filteredGATK.vcf.gz | grep -v '^#' | wc -l
+
+
+bcftools view -r Chr06:38174529-41323323 Ccanadensis_filteredGATK.vcf.gz | grep -v '^#' | wc -l
+```
+> > Results
+> > > Number of SNVs in QTL region Chr03:38376744-38442126: 1,583
+
+> > > Number of SNVs in QTL region Chr06:38174529-41323323: 32,311
+
+
 
